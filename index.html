@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flashcards OM-E 10</title>
+<style>
+:root{--bg:#f5f4f1;--card:#fff;--fg:#1d1d1f;--mut:#6b6b70;--line:#ddd9d2;--acc:#a3161f;--ok:#1f7a43}
+@media(prefers-color-scheme:dark){:root{--bg:#141416;--card:#202024;--fg:#eee;--mut:#a0a0a8;--line:#36363c;--acc:#e5616a;--ok:#5cc487}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+select,button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px}
+select{width:100%}
+.row{display:flex;gap:8px;margin-top:10px}
+.row button{flex:1}
+#info{color:var(--mut);font-size:14px;margin:12px 0 6px}
+#card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;min-height:340px;cursor:pointer}
+.tag{font-size:13px;color:var(--acc);font-weight:600}
+#q{font-size:18px;margin:10px 0}
+#a{border-top:1px solid var(--line);padding-top:12px}
+#a ul{padding-left:20px;margin:0}
+#a li{margin:6px 0;font-weight:600}
+.note{color:var(--mut);font-size:14px}
+.warn{color:var(--acc);font-size:14px}
+.hint{color:var(--mut);font-size:14px}
+.ok{border-color:var(--ok)!important;color:var(--ok)!important}
+</style>
+</head>
+<body>
+<main>
+<select id="sec" aria-label="Capítulo"></select>
+<div id="info"></div>
+<div id="card" tabindex="0">
+  <div class="tag" id="tag"></div>
+  <p id="q"></p>
+  <p class="hint" id="hint">Toque para ver a resposta</p>
+  <div id="a" hidden></div>
+</div>
+<div class="row"><button id="again">Errei / revisar</button><button id="know" class="ok">Já sei</button></div>
+<div class="row"><button id="prev">Anterior</button><button id="next">Próximo</button></div>
+<div class="row"><button id="shuf">Embaralhar</button><button id="reset">Zerar progresso</button></div>
+</main>
+<script>
+const D=[];
+let S="";
+// c(número, pergunta, respostas separadas por |, nota, aviso)
+function c(n,q,a,note,warn){D.push({id:S+"-"+n,s:S,n,q,a:a.split("|"),note,warn})}
+
+S="10.5 Security Measures";
+c(1,"In DXB, what search procedures do cabin crew follow if Emirates Group Security Staff are not available?","Search all areas as per the cabin crew security checklist. Search of catering items (sealed/unsealed) is not required.");
+c(2,"LHR-DXB: during Y/C mid-galley security searches, Rita finds an Inflight Retail cart and two containers. What is her responsibility?","Search the stowage spaces only.","The assigned Inflight Retail Operator searches the cart contents, dry ice stowage and the two containers.");
+c(3,"JFK-DXB: the Licensed Service Provider completed the Pre-flight Security Search. What does the crew's Pre-flight Security Check require?","Search all areas as per the checklist: random 10% life jacket compartments, 10% seat pockets, no in-between seat cushions.");
+c(4,"Ground personnel says he is an Auditor and shows an American driving licence as ID. What should Jacques do?","Inform him he needs to present the Airport Permit to be granted access.|Verify photo and expiry date.|Inform PUR and CAPT.");
+c(5,"A passenger's phone is out of power and he cannot show the mobile boarding pass. What happens next?","Ask him to step aside and wait for Ground Staff to get a printed boarding pass.|Crew verify date, flight number and destination.");
+c(6,"When must Flight and Cabin Crew display the Emirates Staff ID?","When accessing the aircraft|Passing through security check-points|Accessing/remaining in security restricted areas of the airport|Onboard the aircraft");
+c(7,"What does access control mean (cabin crew role)?","Control access to the aircraft from arrival onboard until disembarking.|The crew member assigned to a door is responsible for it; if needed elsewhere, assign another cabin crew.|Only authorised persons with official duties are allowed access.","Challenge anyone not wearing an Airport Permit or Emirates Staff ID.","A marca da 1ª opção não aparece no texto. Confirme.");
+c(8,"EK Ground Staff walks in without showing his airport permit. What should Ahmad do?","Request again to see identification (Challenge).|Report to CSV/PUR; keep CAPT and other EK Ground Personnel informed.|Follow the person (or ask another crew member if alone at the door).");
+c(9,"What are the three conditions required to start a security search?","All ground personnel must have disembarked.|Before passengers board.|After PUR's PA: \"Cabin crew please start your Safety Checks and Security Search now\".");
+c(10,"Which checklist must crew review and refer to during pre-flight security searches/checks?","Cabin Crew Security Checklist");
+c(11,"Elizaveta is unsure if R1A (B777-200) has search areas. What can she refer to?","Cabin Crew Security Checklist (WHAT)|Area of Responsibility Diagram (WHERE)");
+c(12,"DXB: an engineer boards to repair an IFE issue at R3. What is required?","R3 crew member monitors the engineer, searches that area and reports to PUR when complete.");
+c(13,"DXB aircraft change: EGS cannot make it to conduct the Pre-flight Security Search. What is required?","Search all areas as per the checklist. Searching inside catering items (incl. Inflight Retail carts and containers) is not required.");
+c(14,"DXB-BKK-HKG: what are the transit duties in BKK?","Headcount|Pre-flight Security Search (embarking crew)|Baggage Identification (embarking crew)|Check IDs of flight crew, cabin crew and CSAs (embarking crew, as they enter)","Search: 100% seat pockets in front of vacant seats, 10% life jackets under vacant seats, 100% seat backs of vacant seats in J/C and F/C. No in-between cushions.");
+c(15,"How is a Physical Baggage ID conducted?","Passengers physically remove their baggage from the overhead bins, only when requested by cabin crew.");
+c(16,"Difference between a post arrival security SEARCH and security CHECK?","Search: thorough search of all areas on the cabin crew security checklist.|Check: visual inspection of all areas passengers had access to, per the area of responsibility diagrams.|Both: verbal confirmation to the relevant CSV/PUR.");
+c(17,"Flight deck security procedures: which are correct?","Flight crew on personal travel assigned the observer's jump seat (full cabin) may access the flight deck, on ground and inflight.|PUR is responsible for flight deck access control.|No passenger visits, on ground or inflight.","PUR can delegate access control if required elsewhere.","A opção \"Only operating crew are allowed access inflight\" está com marca ilegível. Confira no manual.");
+c(18,"How does George ensure flight deck access control when delivering meals?","Ensure the area is clear of passengers before requesting access.|Request access using the procedure in OM-E 10.5 and look up at the camera so flight crew can verify.|Once granted access, enter and close the door immediately.","O código de acesso foi omitido de propósito. Revise direto no manual.");
+c(19,"What must George establish before exiting the flight deck?","Ensure the area outside is clear; if passengers are there, call colleagues to move them away.","Check via camera views or viewing lens, then exit and close the door immediately.");
+c(20,"Minimum number of crew in the flight deck from final door closure until door opening?","2","Flight crew travelling as passenger on a flight deck jump seat counts towards the two.");
+c(21,"What is the LAGs regulation at most international airports?","Containers of max 100ml, in a transparent resealable plastic bag, total max 1 litre (1000ml).");
+c(22,"Ruth is asked to carry a sealed package of \"Official Documents\" to DXB for a colleague. What should she do?","Not carry it: crew are responsible for items in their baggage and should not carry items on behalf of anyone.",null,"A marca não aparece no texto, mas é a única opção coerente.");
+c(23,"Additional security regulations for USA flights?","Crew may be asked to wait to board while pre-flight searches are ongoing (sterile environment).|Security staff verify flight and cabin crew IDs before boarding.|Before departure and every 2 hours, inspect lavatories (prohibited items, tampering, items left behind).|Flight Crew PA: passengers must not congregate, especially around lavatories and galleys.");
+c(24,"Additional requirements when overflying Israel with TLV as destination?","Captain alerts PUR before entering Israeli airspace; flight deck door stays locked until the aircraft exits it.|All passengers seated with seatbelts fastened at least 30 minutes before landing.");
+c(25,"A passenger is offloaded for medical reasons. What must be completed before departure?","Security Search and Baggage ID of the areas the passenger could have accessed, if known.|If the areas cannot be verified: security search and baggage ID of the entire aircraft.",null,"É \"select all\". Só a 1ª tem marca visível; a 2ª é inferência minha. Confira também se entra a entrega da mala ao Ground Staff.");
+c(26,"AMS: a passenger returns for an item left in the seat pocket. Procedure?","Liaise with Ground Personnel before allowing the passenger to return.","The passenger must be accompanied by Cabin Crew or Ground Personnel.");
+c(27,"What applies when carrying INADs, DEPOs and Persons in Custody?","Embark before and disembark after other passengers.|Captain and PUR must be informed they are onboard and/or escorted.|INADs may be in possession of their own documents.|PUR retains documentation (C15), except for DEPA and Persons in Custody (held by Group Security Escorts).","Own documents: when approved by Emirates Group Security.","O texto também cita \"máx. 2 DEPU e 8 DEPA\" sem marca visível. Confira.");
+
+S="10.2 Sabotage / Bomb";
+c(28,"What influences the action taken in response to a threat?","Nature of the threat and the way it has been made known.");
+c(29,"Liza finds a note in the lavatory: \"There is a bomb onboard\". What does she do?","Do not touch or move it; do not leave it unattended; inform the Captain immediately.|Confirm security searches were completed in that lavatory.","She can lock the lavatory to preserve evidence.");
+c(30,"During baggage ID a passenger says \"my bag is the one with the bomb\". Next actions?","Communicate the exact statement to PUR and Captain.|PUR verifies the intent of the threat with the passenger.|Report to the Captain the impact of the statement on passengers.");
+c(31,"GREEN vs RED warning?","GREEN: vague, no target or a group of targets, lacks credibility.|RED: specific, identifies a target or made by a member of a terrorist organisation; credible.");
+c(32,"Taxiing to the gate, PA: \"This is the Captain, Purser to the Flight Deck\". Meaning?","RED warning on ground.","Remain at stations and await the NITS briefing from PUR.");
+c(33,"Checklist used after a RED warning on ground?","Emirates Aircraft Bomb Searchlist - On Ground");
+c(34,"RED warning inflight: which are initial search areas?","Galleys, Lavatories, Shower Spa, CRC, lifts, CWS, coat closets and cupboards, floor stowage, emergency equipment stowages.");
+c(35,"Checklist used to search the aircraft for a threat inflight?","Emirates Aircraft Bomb Searchlist - Inflight");
+c(36,"Cabin crew actions on discovering a suspicious article?","Do not touch or move.|Do not leave unattended.|Inform Flight Crew immediately.");
+c(37,"What do B.D and E.O.D stand for?","Bomb Disposal|Explosive Ordnance Disposal");
+c(38,"Captain deems it UNSAFE to move the suspicious article. What is required?","Move passengers away.|Cover the article with a plastic bag to stop liquid entering.|Cover with cushions, pillows, blankets or soft clothing (as deep and wide as possible) and saturate with water.");
+c(39,"If the article must be moved, where to?","LRBL (Least Risk Bomb Location)");
+c(40,"Checklist for preparing and building the LRBL?","Emirates Least Risk Bomb Location Checklist");
+c(41,"Where is the LRBL?","B777: aft RHS door|A380: Main Deck aft RHS door","Disarm the aft RHS door.");
+c(42,"How many crew move the suspicious article to the LRBL?","1 (one volunteer)");
+c(43,"How many escorts accompany the crew member moving it?","2 cabin crew");
+c(44,"How many full size carts are stacked in front of the slide raft, wheels facing inward?","3");
+c(45,"How is the article's location identified within the bomb wall?","Bomb Indicator Line");
+c(46,"What can be used as the indicator line?","A tie or scarf");
+c(47,"Full cabin: minimum rows passengers are moved away from the LRBL?","4 rows");
+c(48,"A380: article found on upper deck. How is it moved to the main deck aft RHS door?","Aft stairs");
+c(49,"Where do aft crew sit for landing after the LRBL is completed?","A cabin seat behind the last row of passengers");
+
+S="10.4 Hijacking";
+c(1,"Meaning of \"the aircraft was hijacked\"?","The flight deck door has been breached; hijackers gained access to the flight deck.");
+c(2,"Meaning of \"Attempted Hijacking\"?","Flight deck door not breached; Pilot-in-Command retains control.");
+c(3,"Emirates policy on hijacking?","At no time will a hijacker be allowed access into the flight deck.");
+c(4,"Three phases of hijacking?","Intimidation|Custodial|Resolution");
+c(5,"How should crew act during the intimidation phase?","Remain calm, comply and cooperate.|Avoid rapid or unusual movements.");
+c(6,"How do crew alert the flight crew of an attempted hijacking?","As soon as possible, with the coded phrase \"a passenger DEMANDS access to the Flight Deck\".");
+c(7,"Custodial phase: crew actions?","Memorise as much detail as possible about the hijackers (dress, accent, demands, weapons).");
+c(8,"Accomplices to hijackers are known as?","Sleepers");
+c(9,"What is aircraft storming?","Negotiations break down: forceful resolution, armed police/special forces storm the aircraft to rescue hostages.");
+c(10,"Three possible reactions to stress, trauma and fear?","Empathy|Hero|Helplessness/Guilt");
+
+S="10.1 Reporting";
+c(11,"Reporting requirements for security concerns/incidents?","Always report any concern to PUR and CAPT.","Accurate and timely reporting minimises the impact of unlawful interference.");
+
+S="10.3 Unruly Passengers";
+c(12,"True or False: PUR/CSV must be involved at all stages of a disruptive/unruly incident.","Resposta não aparece no texto",null,"Confira no manual (OM-E 10.3).");
+c(13,"Five objectives when dealing with disruptive/unruly behaviour?","Protect safety and security of all onboard|Calm the person down|Avoid confrontation|Prevent escalation|Take appropriate action");
+c(14,"How can disruptive/unruly behaviour be defined?","Causes discomfort to other people|Causes damage to property|Non-compliance with instructions of EK staff|Endangers safety of aircraft, passengers, crew or themselves");
+c(15,"Disruptive vs Unruly passenger?","Disruptive: disturbance at the airport/onboard while the door is still OPEN.|Unruly: disturbance to good order, safety or property after last door CLOSURE until reopened after landing.");
+c(16,"True or False: recognising causes and intention helps manage the incident.","True","The intention is not always to cause an incident.");
+c(17,"How does cultural awareness help conflict management?","It is essential for managing passenger expectations and differences effectively.");
+c(18,"Intention of the FOUR threat levels?","Help crew identify and manage disruptive/unruly behaviour and the threat level, and apply relevant conflict management techniques.");
+c(19,"Behaviours in Level 1 - Minor (verbally abusive)?","All of the above: verbal abuse/harassment, inappropriate language and gestures, intentional non-compliance with safety regulations.");
+c(20,"Smoking in lavatory with smoke detector covered: which level?","Level 2 - Moderate");
+c(21,"Vaping hidden under a blanket: which level?","Level 1 - Minor");
+c(22,"True or False: only PUR/CSV can give the Formal Warning in levels 1 and 2, with Captain's permission.","True","Level 1 continuous: formal warning possible. Level 2 continuous: must be given.");
+c(23,"At what level can ANY crew member give the formal warning if urgently required?","Level 3");
+c(24,"At what level would restraint happen, with Captain's permission?","Level 3");
+c(25,"When is A.S.I (Ask, Suggest, Insist) used?","When dealing with non-compliance to instructions.");
+c(26,"What determines the most appropriate conflict management technique?","The type of behaviour displayed by the passenger.");
+c(27,"What does L.E.A.P stand for?","Listen (actively)|Empathise|Ask open questions (What, How, Who, Why)|Paraphrase (summarise)");
+c(28,"True or False: PUR and CSV ensure alcohol is not served to passengers who appear intoxicated.","True");
+c(29,"Purpose of the Traffic Light Guide?","To identify and manage passenger behaviour influenced by alcohol.");
+c(30,"True or False: all crew can apply the 4Ds (Delay, Distract, Dilute, Deny), but only CSV/PUR can Deny.","True");
+c(31,"How shall the formal warning be given?","Verbally, in English (translate if required), once only, assertively, in front of other passengers.");
+c(32,"True or False: Emirates has the right to refuse carriage of a passenger.","True","The Captain is empowered to offload (doors open or closed).");
+c(33,"Restraint is a last resort when other techniques failed and...?","A formal warning has been given.|Captain's permission has been received.|Passenger has endangered or is likely to endanger aircraft, passengers, crew or themselves.",null,"A 3ª opção está sem marca no texto. Confirme.");
+c(34,"True or False: crew can collect evidence, including photos.","True");
+c(35,"Unruly passenger incident follow-up?","Levels 1 & 2: Captain decides if authorities are requested on arrival.|Levels 3 & 4: Captain shall request authorities on arrival and advise VPNC to engage the legal process.",null,"A 2ª opção está sem marca no texto. Confirme.");
+
+const $=id=>document.getElementById(id);
+const KEY="ome10-known";
+let known=new Set();
+try{known=new Set(JSON.parse(localStorage.getItem(KEY)||"[]"))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify([...known]))}catch(e){}}
+let deck=[],i=0;
+
+["Todos","Só os que faltam","Só com aviso",...new Set(D.map(x=>x.s))].forEach(v=>$("sec").add(new Option(v,v)));
+function build(){
+  const v=$("sec").value;
+  deck=D.filter(x=>v==="Todos"||(v==="Só os que faltam"?!known.has(x.id):v==="Só com aviso"?!!x.warn:x.s===v));
+  i=0;show();
+}
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+function show(){
+  const x=deck[i],a=$("a");
+  a.hidden=true;a.replaceChildren();$("hint").hidden=!x;
+  $("info").textContent=(x?(i+1)+" de "+deck.length:"0 cards")+" · "+known.size+"/"+D.length+" já sei";
+  $("tag").textContent=x?x.s+" · Q"+x.n+(known.has(x.id)?" ✓":""):"";
+  $("q").textContent=x?x.q:"Nada por aqui. Escolha outro filtro.";
+  if(!x)return;
+  const ul=document.createElement("ul");
+  x.a.forEach(t=>ul.append(el("li",t)));
+  a.append(ul);
+  if(x.note)a.append(el("p",x.note,"note"));
+  if(x.warn)a.append(el("p","⚠ "+x.warn,"warn"));
+}
+function go(d){if(deck.length){i=(i+d+deck.length)%deck.length;show()}}
+function flip(){if(deck.length){$("a").hidden=!$("a").hidden;$("hint").hidden=!$("a").hidden}}
+$("card").onclick=flip;
+$("card").onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();flip()}};
+$("next").onclick=()=>go(1);
+$("prev").onclick=()=>go(-1);
+$("know").onclick=()=>{if(deck.length){known.add(deck[i].id);save();go(1)}};
+$("again").onclick=()=>{if(deck.length){known.delete(deck[i].id);save();go(1)}};
+$("shuf").onclick=()=>{for(let k=deck.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[deck[k],deck[j]]=[deck[j],deck[k]]}i=0;show()};
+$("reset").onclick=()=>{known.clear();save();build()};
+$("sec").onchange=build;
+build();
+</script>
+</body>
+</html>
